@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#050812">
+<title>LC79VIP · ELITE AI V10</title>
+<style>
+:root{
+  --bg-1:#050812;--bg-2:#091426;--bg-3:#101c31;
+  --gold-1:#f4c65e;--gold-2:#dcae42;--gold-3:#fff0b0;
+  --text:#f4f7ff;--text-dim:#b9c7dc;--muted:#8293ad;
+  --mint:#52e5b5;--cyan:#5ec8ff;--rose:#ff5b84;
+  --glass-border:rgba(242,198,94,.32);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100dvh;overflow:hidden;background:#050812;color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;user-select:none}
+body{position:fixed;inset:0;background:radial-gradient(ellipse at 50% -12%,#203a5c 0%,#0b172b 38%,#050812 76%)}
+.bg-layer{position:fixed;inset:-20%;z-index:0;pointer-events:none;
+  background:radial-gradient(circle at 12% 16%,rgba(35,126,194,.28),transparent 34%),
+    radial-gradient(circle at 88% 62%,rgba(199,147,43,.22),transparent 36%),
+    radial-gradient(circle at 50% 100%,rgba(38,70,122,.22),transparent 42%);
+  filter:blur(42px)}
+.aurora{position:fixed;inset:0;z-index:0;pointer-events:none;opacity:.55;
+  background:linear-gradient(120deg,transparent,rgba(65,174,255,.13),transparent,rgba(255,211,111,.13),transparent);
+  background-size:250% 100%;animation:auroraSlide 12s ease-in-out infinite alternate;filter:blur(30px)}
+@keyframes auroraSlide{from{transform:translateX(-6%)}to{transform:translateX(6%)}}
+.petal{position:fixed;width:12px;height:12px;z-index:1;pointer-events:none;border-radius:50% 0 50% 50%;
+  background:radial-gradient(ellipse at 30% 30%,#fffbdc,#e9bd50 60%,#986b1e 90%);
+  filter:drop-shadow(0 0 8px rgba(239,194,83,.7));animation:petalFall linear infinite;opacity:.6}
+@keyframes petalFall{0%{transform:translateY(-30px) rotate(0);opacity:0}15%{opacity:.7}
+  90%{opacity:.5}100%{transform:translateY(105vh) translateX(70px) rotate(540deg);opacity:0}}
+
+#app{position:absolute;inset:0;z-index:2;display:flex;flex-direction:column;overflow:hidden}
+.screen{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0}
+.screen.active{display:flex}
+.wrap{flex:1;display:flex;align-items:center;justify-content:center;padding:18px;overflow-y:auto}
+
+.glass{background:linear-gradient(145deg,rgba(17,29,49,.95),rgba(6,12,24,.96));
+  backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);
+  border:1px solid var(--glass-border);border-radius:24px;
+  box-shadow:0 22px 60px rgba(0,0,0,.55),0 0 32px rgba(45,139,211,.10),inset 0 1px rgba(255,255,255,.08);
+  position:relative;overflow:hidden}
+.card{width:100%;max-width:410px;padding:30px 24px 26px;animation:popIn .5s ease}
+@keyframes popIn{from{opacity:0;transform:translateY(22px) scale(.96)}to{opacity:1;transform:none}}
+
+.logo-emblem{width:96px;height:96px;border-radius:50%;margin:0 auto 14px;display:grid;place-items:center;
+  background:linear-gradient(145deg,#fff0b3,#d6aa4d 55%,#7c5518);color:#111a2a;
+  font-size:32px;font-weight:1000;font-style:italic;letter-spacing:1px;cursor:pointer;
+  border:2px solid #f0cb69;box-shadow:0 0 0 4px rgba(237,194,82,.16),0 0 32px rgba(237,194,82,.32);
+  animation:logoFloat 3.5s ease-in-out infinite}
+@keyframes logoFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+
+.brand{font-size:25px;font-weight:900;letter-spacing:4px;text-align:center;
+  background:linear-gradient(100deg,#fff0b0,#e9bd50,#fff9d9,#b9872c);
+  background-size:220% 100%;-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:goldShimmer 4.5s linear infinite;margin-bottom:5px}
+@keyframes goldShimmer{to{background-position:220% 0}}
+.brand-sub{text-align:center;font-size:11px;letter-spacing:2.4px;color:var(--text-dim);font-weight:800;margin-bottom:22px}
+.brand-sub b{color:var(--gold-1)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:10px;font-weight:900;color:var(--text-dim);
+  text-transform:uppercase;letter-spacing:1.4px;margin-bottom:7px}
+.field input,.field select{width:100%;padding:14px 16px;background:rgba(3,9,19,.92);
+  border:1px solid rgba(109,178,231,.38);border-radius:14px;color:#fff;font-size:15px;outline:none;font-family:inherit}
+.field input:focus,.field select:focus{border-color:var(--gold-1);box-shadow:0 0 0 3px rgba(241,203,104,.16)}
+
+.btn{width:100%;padding:14px 16px;border:1px solid rgba(255,244,197,.65);border-radius:15px;
+  font-size:13px;font-weight:900;letter-spacing:1.6px;text-transform:uppercase;cursor:pointer;
+  background:linear-gradient(110deg,#a87922,#f0c65d 44%,#fff0b1 58%,#b17b20);color:#111a2a;
+  box-shadow:0 10px 26px rgba(226,177,65,.24);transition:transform .18s,filter .18s}
+.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-soft{background:linear-gradient(145deg,#14243a,#0a1425);color:#dceaff;
+  border:1px solid rgba(113,177,222,.34);box-shadow:none}
+.btn-danger{background:linear-gradient(110deg,#9b1c3c,#ff4d7d);color:#fff;border-color:rgba(255,150,180,.5)}
+
+.msg{margin-top:12px;padding:11px 14px;border-radius:12px;font-size:12px;font-weight:700;display:none}
+.msg.show{display:block}
+.msg.err{background:rgba(255,91,132,.14);border:1px solid rgba(255,91,132,.45);color:#ff94ae}
+.msg.ok{background:rgba(82,229,181,.14);border:1px solid rgba(82,229,181,.45);color:var(--mint)}
+
+/* Dashboard Header & Scroll */
+.header{display:flex;align-items:center;gap:12px;padding:12px 16px;margin:10px 12px 0;border-radius:20px}
+.hlogo{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex-shrink:0;
+  background:linear-gradient(145deg,#fff0b3,#c18d2d);color:#111a2a;font-weight:1000;font-style:italic;
+  border:2px solid #f0cb69}
+.hbrand{flex:1;min-width:0}
+.hbrand h1{font-size:13px;font-weight:900;letter-spacing:2px;color:var(--gold-3)}
+.hbrand small{display:block;font-size:10px;color:var(--text-dim);font-weight:700;margin-top:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hact{display:flex;align-items:center;gap:8px}
+.pulse-dot{width:9px;height:9px;border-radius:50%;background:var(--mint);box-shadow:0 0 10px var(--mint)}
+.pulse-dot.off{background:var(--rose);box-shadow:0 0 10px var(--rose)}
+.act{width:36px;height:36px;border-radius:50%;border:1px solid rgba(232,191,86,.3);
+  background:rgba(9,20,36,.85);color:var(--gold-1);font-size:15px;cursor:pointer;display:grid;place-items:center}
+
+.scroll{flex:1;overflow-y:auto;padding:12px 12px 92px;max-width:680px;width:100%;margin:0 auto}
+.bal-card{padding:18px 20px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.bal-lbl{font-size:10px;letter-spacing:2px;color:var(--text-dim);font-weight:900;text-transform:uppercase;margin-bottom:6px}
+.bal-val{font-size:30px;font-weight:900;color:#ffdc83;font-family:"SF Mono","Consolas",monospace}
+.bal-sub{font-size:11px;color:var(--mint);font-weight:800;margin-top:4px}
+
+.res-card{padding:24px 18px;margin-bottom:12px;text-align:center}
+.res-sess{font-size:11px;letter-spacing:2px;color:var(--text-dim);font-weight:900;margin-bottom:8px}
+.res-val{font-size:56px;font-weight:1000;letter-spacing:5px;margin:4px 0}
+.res-val.tai{color:var(--cyan);text-shadow:0 0 26px rgba(94,200,255,.55)}
+.res-val.xiu{color:var(--rose);text-shadow:0 0 26px rgba(255,91,132,.55)}
+.res-val.wait{color:var(--muted);font-size:34px}
+.conf-badge{display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:999px;
+  background:rgba(82,229,181,.12);border:1px solid rgba(82,229,181,.4);
+  font-size:11px;font-weight:800;color:var(--mint);margin-top:6px}
+.dice-line{margin-top:12px;padding-top:12px;border-top:1px dashed rgba(242,198,94,.24);
+  font-size:12px;color:var(--text-dim);font-family:monospace}
+
+.chip-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0 12px}
+.chip{padding:10px 6px;border-radius:12px;border:1px solid rgba(113,177,222,.28);background:#0c1b2e;
+  color:#dceaff;font-size:12px;font-weight:900;cursor:pointer}
+.chip.on{background:linear-gradient(120deg,#b9852d,#f2d17b);color:#111a2a;border-color:transparent}
+
+.cfg-card{padding:18px;margin-bottom:12px}
+.cfg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+
+.analysis-card{padding:16px;margin-bottom:12px}
+.analysis-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.analysis-box{padding:10px 8px;border-radius:12px;background:rgba(94,154,203,.09);border:1px solid rgba(113,174,218,.16);text-align:center}
+.analysis-box small{display:block;font-size:9px;color:var(--text-dim);margin-bottom:4px}
+.analysis-box b{font-size:14px;color:#ffdf8a;font-family:monospace}
+.road-dots{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;justify-content:center}
+.dot{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-size:10px;font-weight:900}
+.dot.t{background:rgba(94,200,255,.2);border:1px solid var(--cyan);color:var(--cyan)}
+.dot.x{background:rgba(255,91,132,.2);border:1px solid var(--rose);color:var(--rose)}
+
+/* History */
+.h-row{padding:13px 16px;margin-bottom:9px;border-radius:15px;background:rgba(9,20,36,.92);
+  border:1px solid rgba(108,161,207,.2);border-left:4px solid var(--muted);
+  display:flex;align-items:center;justify-content:space-between;gap:10px}
+.h-row.win{border-left-color:var(--mint)}
+.h-row.lose{border-left-color:var(--rose)}
+.h-amt{font-family:monospace;font-weight:900;font-size:14px}
+.h-amt.win{color:var(--mint)}
+.h-amt.lose{color:var(--rose)}
+
+/* Bottom Nav */
+.nav{position:absolute;bottom:0;left:0;right:0;padding:10px 16px 14px;display:flex;justify-content:center;gap:10px;
+  background:rgba(6,15,29,.95);border-top:1px solid rgba(111,170,219,.24);z-index:10}
+.nav-btn{flex:1;max-width:200px;padding:12px;border-radius:14px;border:1px solid rgba(112,170,216,.24);
+  background:#101e32;color:#aabbd2;font-size:12px;font-weight:900;cursor:pointer;text-transform:uppercase}
+.nav-btn.on{background:linear-gradient(120deg,#c28d2e,#f2d17b);color:#10192a;border-color:transparent}
+
+/* Admin Screen */
+.admin-shell{width:100%;max-width:980px;max-height:92vh;overflow-y:auto;padding:24px;border-radius:26px}
+.admin-top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:16px;
+  border-bottom:1px solid rgba(143,181,216,.2);margin-bottom:18px;flex-wrap:wrap}
+.admin-revenue{padding:18px 20px;border-radius:18px;background:linear-gradient(115deg,#193354,#2c5480 58%,#a98135);
+  margin-bottom:16px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.admin-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.admin-sec{padding:16px;border-radius:18px;background:rgba(6,16,30,.75);border:1px solid rgba(111,168,213,.22)}
+.admin-sec h3{font-size:12px;letter-spacing:1.4px;color:var(--gold-1);margin-bottom:12px;text-transform:uppercase}
+.key-item{padding:13px;border-radius:14px;background:#0e1e33;border:1px solid rgba(112,170,216,.2);margin-bottom:10px}
+.key-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.key-code{font-family:monospace;font-size:13px;font-weight:900;color:#fff}
+.badge{padding:4px 9px;border-radius:999px;font-size:10px;font-weight:900}
+.badge.active{background:rgba(82,229,181,.18);color:var(--mint)}
+.badge.unused{background:rgba(244,198,94,.2);color:var(--gold-1)}
+.badge.revoked,.badge.expired{background:rgba(255,91,132,.18);color:var(--rose)}
+.key-meta{font-size:11px;color:var(--text-dim);line-height:1.6;margin-bottom:8px}
+.mini-btns{display:flex;gap:8px;flex-wrap:wrap}
+.mini-btn{padding:6px 10px;border-radius:9px;border:1px solid rgba(255,255,255,.16);background:#152842;
+  color:#dceaff;font-size:10px;font-weight:800;cursor:pointer}
+.mini-btn.del{background:rgba(255,91,132,.18);color:#ff9bb3;border-color:rgba(255,91,132,.35)}
+
+/* Modal Admin Login */
+.modal{position:fixed;inset:0;z-index:50;background:rgba(2,5,14,.82);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:18px}
+.modal.show{display:flex}
+
+/* Toast */
+#toast{position:fixed;top:16px;right:16px;z-index:999;display:flex;flex-direction:column;gap:8px;max-width:320px}
+.toast{padding:12px 16px;border-radius:14px;background:rgba(9,20,36,.97);border:1px solid var(--glass-border);
+  font-size:12px;font-weight:800;color:#fff;box-shadow:0 12px 32px rgba(0,0,0,.45)}
+.toast.success{border-color:rgba(82,229,181,.6);color:var(--mint)}
+.toast.error{border-color:rgba(255,91,132,.6);color:#ff9ab3}
+.toast.gold{border-color:rgba(244,198,94,.7);color:var(--gold-3)}
+
+@media(max-width:740px){
+  .admin-grid{grid-template-columns:1fr}
+  .analysis-grid{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+<div class="bg-layer"></div>
+<div class="aurora"></div>
+<div id="toast"></div>
+
+<div id="app">
+  <!-- 1. MÀN HÌNH NHẬP KEY -->
+  <section id="scr-key" class="screen active">
+    <div class="wrap">
+      <div class="glass card">
+        <div id="adminSecretLogo" class="logo-emblem" title="LC79VIP">V10</div>
+        <div class="brand">LC79VIP</div>
+        <div class="brand-sub">ELITE AI ENGINE · <b>SERVER PROTECTED</b></div>
+
+        <div class="field">
+          <label>Key kích hoạt VIP</label>
+          <input id="inp-key" type="text" placeholder="LC79-XXXX-XXXX-XXXX" autocomplete="off">
+        </div>
+        <button id="btn-key-login" class="btn">Kích hoạt & Đăng nhập</button>
+        <div id="msg-key" class="msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MÀN HÌNH LIÊN KẾT TÀI KHOẢN GAME -->
+  <section id="scr-game-login" class="screen">
+    <div class="wrap">
+      <div class="glass card">
+        <div class="brand" style="font-size:20px">LIÊN KẾT CỔNG GAME</div>
+        <div class="brand-sub">Đăng nhập trực tiếp qua <b>Backend Async</b></div>
+        <div class="field">
+          <label>Tài khoản game</label>
+          <input id="inp-game-user" type="text" placeholder="Nhập username">
+        </div>
+        <div class="field">
+          <label>Mật khẩu game</label>
+          <input id="inp-game-pass" type="password" placeholder="Nhập mật khẩu">
+        </div>
+        <button id="btn-game-login" class="btn">Kết nối WebSocket</button>
+        <button id="btn-back-dash" class="btn btn-soft" style="margin-top:8px">Quay lại Dashboard</button>
+        <div id="msg-game" class="msg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. MÀN HÌNH CHÍNH (DASHBOARD + LỊCH SỬ) -->
+  <section id="scr-dash" class="screen">
+    <header class="glass header">
+      <div class="hlogo">V10</div>
+      <div class="hbrand">
+        <h1>LC79VIP · AI V10</h1>
+        <small id="hdr-user">Chưa liên kết tài khoản</small>
+      </div>
+      <div class="hact">
+        <span id="ws-dot" class="pulse-dot off" title="Trạng thái WebSocket"></span>
+        <button id="btn-open-game-login" class="act" title="Liên kết tài khoản">👤</button>
+        <button id="btn-user-logout" class="act" title="Đăng xuất">🚪</button>
+      </div>
+    </header>
+
+    <!-- Tab Dashboard -->
+    <div id="tab-main" class="scroll">
+      <div class="glass bal-card">
+        <div>
+          <div class="bal-lbl">Số dư khả dụng</div>
+          <div class="bal-val"><span id="el-bal">0</span>đ</div>
+          <div class="bal-sub" id="el-key-exp">Key: ---</div>
+        </div>
+        <div style="text-align:right">
+          <div class="bal-lbl">Lãi / Lỗ phiên</div>
+          <div id="el-profit" style="font-size:20px;font-weight:900;font-family:monospace">0đ</div>
+          <div id="el-wl" style="font-size:11px;color:var(--text-dim);margin-top:4px">0W · 0L</div>
+        </div>
+      </div>
+
+      <div class="glass res-card">
+        <div class="res-sess">PHIÊN HIỆN TẠI: <b id="el-sid">#---</b></div>
+        <div id="el-pred" class="res-val wait">ĐANG CHỜ</div>
+        <div class="conf-badge" id="el-conf">AI V10: --% · Regime: --</div>
+        <div class="dice-line" id="el-dice">Kết quả gần nhất: ---</div>
+      </div>
+
+      <div class="glass cfg-card">
+        <div class="bal-lbl" style="margin-bottom:10px">Cấu hình Auto-Bet & Quản lý vốn</div>
+        <div class="chip-grid">
+          <button class="chip" data-amt="1000">1,000đ</button>
+          <button class="chip" data-amt="2000">2,000đ</button>
+          <button class="chip" data-amt="5000">5,000đ</button>
+          <button class="chip" data-amt="10000">10,000đ</button>
+          <button class="chip" data-amt="20000">20,000đ</button>
+          <button class="chip" data-amt="50000">50,000đ</button>
+        </div>
+
+        <div class="cfg-grid">
+          <div class="field">
+            <label>Cược gốc (VNĐ)</label>
+            <input id="cfg-amount" type="number" min="1000" step="1000" value="1000">
+          </div>
+          <div class="field">
+            <label>Cửa cược</label>
+            <select id="cfg-type">
+              <option value="AUTO">AI V10 Tự chọn</option>
+              <option value="TAI">Cố định TÀI</option>
+              <option value="XIU">Cố định XỈU</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Gấp thếp X2</label>
+            <select id="cfg-x2">
+              <option value="0">TẮT (Cược đều)</option>
+              <option value="1">BẬT (Martingale X2)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Giới hạn X2 (1-10)</label>
+            <input id="cfg-x2max" type="number" min="1" max="10" value="5">
+          </div>
+          <div class="field">
+            <label>Stop-Loss (%)</label>
+            <input id="cfg-stop" type="number" min="1" max="100" value="30">
+          </div>
+          <div class="field">
+            <label>AI Engine V10</label>
+            <select id="cfg-algo">
+              <option value="1">BẬT (23 Signals)</option>
+              <option value="0">TẮT</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="row-actions">
+          <button id="btn-save-cfg" class="btn btn-soft">Lưu cấu hình</button>
+          <button id="btn-toggle-auto" class="btn">Bật Auto-Bet</button>
+        </div>
+      </div>
+
+      <div class="glass analysis-card">
+        <div class="bal-lbl">Phân tích AI V10 & 20 Phiên gần nhất</div>
+        <div class="analysis-grid">
+          <div class="analysis-box"><small>Cược hiện tại</small><b id="st-cur">1,000đ</b></div>
+          <div class="analysis-box"><small>Cấp X2</small><b id="st-x2lv">Lv.0</b></div>
+          <div class="analysis-box"><small>Signals Active</small><b id="st-sig">0</b></div>
+          <div class="analysis-box"><small>Đồng thuận</small><b id="st-cons">0%</b></div>
+        </div>
+        <div id="road-dots" class="road-dots"></div>
+      </div>
+    </div>
+
+    <!-- Tab History -->
+    <div id="tab-hist" class="scroll" style="display:none">
+      <div class="bal-lbl" style="margin:4px 0 12px">Lịch sử cược của tài khoản</div>
+      <div id="hist-list"></div>
+    </div>
+
+    <nav class="nav">
+      <button id="nav-main" class="nav-btn on">Điều khiển</button>
+      <button id="nav-hist" class="nav-btn">Lịch sử</button>
+    </nav>
+  </section>
+
+  <!-- 4. MÀN HÌNH ADMIN PANEL -->
+  <section id="scr-admin" class="screen">
+    <div class="wrap" style="align-items:flex-start">
+      <div class="glass admin-shell">
+        <div class="admin-top">
+          <div>
+            <div style="font-size:10px;letter-spacing:2px;color:var(--gold-1);font-weight:900">BACKEND SECURED</div>
+            <div class="brand" style="text-align:left;margin:4px 0 0">ADMIN PANEL</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button id="btn-adm-refresh" class="mini-btn" style="padding:10px 14px">Làm mới</button>
+            <button id="btn-adm-logout" class="mini-btn del" style="padding:10px 14px">Đăng xuất</button>
+          </div>
+        </div>
+
+        <div class="admin-revenue">
+          <div>
+            <div style="font-size:10px;letter-spacing:2px;color:#fff0b0;font-weight:900">TỔNG DOANH THU KEY</div>
+            <div id="adm-rev" style="font-size:30px;font-weight:1000">0đ</div>
+          </div>
+          <div style="display:flex;gap:20px;font-size:13px;font-weight:800">
+            <div>Tổng Key: <b id="adm-total" style="color:#fff0b0">0</b></div>
+            <div>Client Online: <b id="adm-online" style="color:var(--mint)">0</b></div>
+          </div>
+        </div>
+
+        <div class="admin-grid">
+          <div class="admin-sec">
+            <h3>Tạo Key VIP mới</h3>
+            <div class="field">
+              <label>Gói thời hạn</label>
+              <select id="adm-plan">
+                <option value="VIP 1 Ngày|24|50000">VIP 1 Ngày (24h) — 50,000đ</option>
+                <option value="VIP 7 Ngày|168|200000">VIP 7 Ngày (168h) — 200,000đ</option>
+                <option value="VIP 30 Ngày|720|500000">VIP 30 Ngày (720h) — 500,000đ</option>
+                <option value="VIP Vĩnh Viễn|0|1500000">VIP Vĩnh Viễn — 1,500,000đ</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Key tùy chỉnh (để trống để tự sinh)</label>
+              <input id="adm-custom-key" type="text" placeholder="Ví dụ: VIP-2026-PRO">
+            </div>
+            <button id="btn-adm-create" class="btn">Tạo Key mới</button>
+
+            <hr style="border:0;border-top:1px solid rgba(143,181,216,.2);margin:20px 0">
+            <h3>Đổi Key đăng nhập Admin</h3>
+            <div class="field">
+              <label>Key Admin hiện tại</label>
+              <input id="adm-old-key" type="password" placeholder="Nhập key hiện tại">
+            </div>
+            <div class="field">
+              <label>Key Admin mới (tối thiểu 8 ký tự)</label>
+              <input id="adm-new-key" type="password" placeholder="Nhập key Admin mới">
+            </div>
+            <button id="btn-adm-chkey" class="btn btn-soft">Cập nhật Key Admin</button>
+          </div>
+
+          <div class="admin-sec">
+            <h3>Danh sách Key trong Database</h3>
+            <div id="adm-key-list"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal nhập Admin Key (chạm 5 lần vào logo để mở) -->
+<div id="modal-admin" class="modal">
+  <div class="glass card">
+    <div class="brand" style="font-size:20px">ADMIN ACCESS</div>
+    <div class="brand-sub">Xác thực trực tiếp trên <b>Server</b></div>
+    <div class="field">
+      <label>Admin Secret Key</label>
+      <input id="inp-admin-key" type="password" placeholder="Nhập Key Admin mới...">
+    </div>
+    <button id="btn-admin-submit" class="btn">Đăng nhập Admin</button>
+    <button id="btn-admin-close" class="btn btn-soft" style="margin-top:8px">Đóng</button>
+    <div id="msg-admin" class="msg"></div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const fmt = (n) => Number(n || 0).toLocaleString("en-US");
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+
+  // Hiệu ứng cánh hoa vàng nhẹ
+  for (let i = 0; i < 10; i++) {
+    const p = document.createElement("div");
+    p.className = "petal";
+    p.style.left = Math.random() * 100 + "vw";
+    p.style.animationDuration = (9 + Math.random() * 8) + "s";
+    p.style.animationDelay = (-Math.random() * 10) + "s";
+    document.body.appendChild(p);
+  }
+
+  let authToken = sessionStorage.getItem("lc_token") || "";
+  let authRole = sessionStorage.getItem("lc_role") || "";
+  let ws = null;
+  let currentState = null;
+
+  function toast(text, type = "gold") {
+    const box = $("toast");
+    const el = document.createElement("div");
+    el.className = `toast ${type}`;
+    el.textContent = text;
+    box.appendChild(el);
+    setTimeout(() => el.remove(), 3500);
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    $(id).classList.add("active");
+  }
+
+  function showMsg(id, text, ok = false) {
+    const el = $(id);
+    el.textContent = text;
+    el.className = `msg show ${ok ? "ok" : "err"}`;
+  }
+
+  async function api(path, method = "GET", body = null) {
+    const headers = { "Content-Type": "application/json" };
+    if (authToken) headers["Authorization"] = `Bearer ${authToken}`;
+    const res = await fetch(path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : null,
+    });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+    return data;
+  }
+
+  // ── Chạm 5 lần vào logo để mở cổng Admin (ẩn khỏi giao diện thường) ──
+  let tapCount = 0, tapTimer = null;
+  $("adminSecretLogo").addEventListener("click", () => {
+    tapCount++;
+    clearTimeout(tapTimer);
+    tapTimer = setTimeout(() => { tapCount = 0; }, 1600);
+    if (tapCount >= 5) {
+      tapCount = 0;
+      $("modal-admin").classList.add("show");
+      $("inp-admin-key").focus();
+    }
+  });
+  $("btn-admin-close").onclick = () => $("modal-admin").classList.remove("show");
+
+  // ── Đăng nhập Key User ──
+  $("btn-key-login").onclick = async () => {
+    const key = $("inp-key").value.trim();
+    if (!key) return showMsg("msg-key", "Vui lòng nhập Key.");
+    try {
+      const data = await api("/api/auth/key-login", "POST", { key });
+      authToken = data.token;
+      authRole = "user";
+      sessionStorage.setItem("lc_token", authToken);
+      sessionStorage.setItem("lc_role", authRole);
+      await loadDashboard();
+    } catch (e) {
+      showMsg("msg-key", e.message);
+    }
+  };
+
+  // ── Đăng nhập Admin ──
+  $("btn-admin-submit").onclick = async () => {
+    const admin_key = $("inp-admin-key").value.trim();
+    try {
+      const data = await api("/api/auth/admin-login", "POST", { admin_key });
+      authToken = data.token;
+      authRole = "admin";
+      sessionStorage.setItem("lc_token", authToken);
+      sessionStorage.setItem("lc_role", authRole);
+      $("inp-admin-key").value = "";
+      $("modal-admin").classList.remove("show");
+      await loadAdminPanel();
+    } catch (e) {
+      showMsg("msg-admin", e.message);
+    }
+  };
+
+  // ── Dashboard & WebSocket ──
+  async function loadDashboard() {
+    try {
+      const data = await api("/api/me");
+      showScreen("scr-dash");
+      if (data.key) {
+        const exp = data.key.expires_at ? new Date(data.key.expires_at * 1000).toLocaleString("vi-VN") : "Vĩnh viễn";
+        $("el-key-exp").textContent = `${data.key.plan_name} · Hết hạn: ${exp}`;
+      }
+      renderState(data.state);
+      renderBetHistory(data.bet_history || []);
+      connectWS();
+    } catch (e) {
+      doLogoutLocal();
+    }
+  }
+
+  function connectWS() {
+    if (ws) try { ws.close(); } catch {}
+    const proto = location.protocol === "https:" ? "wss" : "ws";
+    ws = new WebSocket(`${proto}://${location.host}/ws?token=${encodeURIComponent(authToken)}`);
+    ws.onmessage = async (ev) => {
+      if (ev.data === "pong") return;
+      const msg = JSON.parse(ev.data);
+      if (msg.state) renderState(msg.state);
+      if (msg.type === "toast" && msg.message) toast(msg.message, msg.level || "gold");
+      if (msg.type === "won_session") {
+        if (msg.toast) toast(msg.toast.message, msg.toast.level);
+        const me = await api("/api/me").catch(() => null);
+        if (me) renderBetHistory(me.bet_history || []);
+      }
+    };
+    ws.onclose = () => {
+      if (authRole === "user" && authToken) setTimeout(connectWS, 3000);
+    };
+  }
+
+  function renderState(s) {
+    if (!s) return;
+    currentState = s;
+    $("ws-dot").className = `pulse-dot ${s.connected ? "" : "off"}`;
+    $("hdr-user").textContent = s.connected
+      ? `${s.nickname || s.username} (${s.username}) · VIP ${s.vip_level || 0}`
+      : "Chưa liên kết cổng game — bấm 👤 để đăng nhập";
+    $("el-bal").textContent = fmt(s.balance);
+    const prof = Number(s.stat_profit || 0);
+    $("el-profit").textContent = (prof >= 0 ? "+" : "") + fmt(prof) + "đ";
+    $("el-profit").style.color = prof >= 0 ? "var(--mint)" : "var(--rose)";
+    $("el-wl").textContent = `${s.stat_win || 0}W · ${s.stat_lose || 0}L`;
+    $("el-sid").textContent = s.session_id ? `#${s.session_id}` : "#---";
+
+    const p = s.last_pred || {};
+    const predEl = $("el-pred");
+    if (p.pred === "TAI") {
+      predEl.textContent = "TÀI";
+      predEl.className = "res-val tai";
+    } else if (p.pred === "XIU") {
+      predEl.textContent = "XỈU";
+      predEl.className = "res-val xiu";
+    } else {
+      predEl.textContent = "ĐANG CHỜ";
+      predEl.className = "res-val wait";
+    }
+    $("el-conf").textContent = `AI V10: ${p.conf || 0}% · Regime: ${p.regime || "--"}`;
+
+    if (s.last_result) {
+      $("el-dice").textContent = `Phiên #${s.last_result.session_id || "--"}: 🎲 ${s.last_result.dices} (${s.last_result.total} điểm) ➔ ${s.last_result.result}`;
+    }
+
+    $("st-cur").textContent = fmt(s.current_amount) + "đ";
+    $("st-x2lv").textContent = `Lv.${s.x2_level || 0}`;
+    $("st-sig").textContent = p.n_active || 0;
+    $("st-cons").textContent = Math.round((p.consensus || 0) * 100) + "%";
+
+    // Đồng bộ form nếu user chưa đang nhập
+    if (document.activeElement?.id !== "cfg-amount") $("cfg-amount").value = s.base_amount || 1000;
+    $("cfg-type").value = s.auto_bet_type || "AUTO";
+    $("cfg-x2").value = s.x2_enabled ? "1" : "0";
+    $("cfg-x2max").value = s.x2_max_level || 5;
+    $("cfg-stop").value = s.stop_loss_percent || 30;
+    $("cfg-algo").value = s.algo_enabled ? "1" : "0";
+
+    document.querySelectorAll(".chip").forEach(b => {
+      b.classList.toggle("on", Number(b.dataset.amt) === Number(s.base_amount));
+    });
+
+    const btnAuto = $("btn-toggle-auto");
+    if (s.auto_running) {
+      btnAuto.textContent = "Dừng Auto-Bet";
+      btnAuto.className = "btn btn-danger";
+    } else {
+      btnAuto.textContent = "Bật Auto-Bet";
+      btnAuto.className = "btn";
+    }
+
+    // Cầu 20 phiên
+    const dots = $("road-dots");
+    dots.innerHTML = "";
+    (s.recent_history || []).forEach(v => {
+      const d = document.createElement("div");
+      d.className = `dot ${v === "TAI" ? "t" : "x"}`;
+      d.textContent = v === "TAI" ? "T" : "X";
+      dots.appendChild(d);
+    });
+  }
+
+  function renderBetHistory(items) {
+    const box = $("hist-list");
+    if (!items.length) {
+      box.innerHTML = `<div style="text-align:center;color:var(--muted);padding:40px 0">Chưa có lịch sử cược.</div>`;
+      return;
+    }
+    box.innerHTML = items.map(it => {
+      const win = it.prize > 0;
+      const dt = new Date(it.created_at * 1000).toLocaleTimeString("vi-VN");
+      return `<div class="h-row ${win ? "win" : "lose"}">
+        <div>
+          <div style="font-size:13px;font-weight:900">#${esc(it.session_id)} · Đặt ${esc(it.bet_type)} (${fmt(it.amount)}đ)</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:3px">🎲 ${esc(it.dices || "--")} ➔ ${esc(it.result_type || "--")} · ${dt}</div>
+        </div>
+        <div class="h-amt ${win ? "win" : "lose"}">${win ? "+" : ""}${fmt(it.prize)}đ</div>
+      </div>`;
+    }).join("");
+  }
+
+  // Nút chọn tiền nhanh
+  document.querySelectorAll(".chip").forEach(btn => {
+    btn.onclick = () => {
+      $("cfg-amount").value = btn.dataset.amt;
+      document.querySelectorAll(".chip").forEach(b => b.classList.remove("on"));
+      btn.classList.add("on");
+    };
+  });
+
+  // Lưu cấu hình
+  $("btn-save-cfg").onclick = async () => {
+    try {
+      const data = await api("/api/auto/config", "POST", {
+        base_amount: Number($("cfg-amount").value),
+        auto_bet_type: $("cfg-type").value,
+        x2_enabled: $("cfg-x2").value === "1",
+        x2_max_level: Number($("cfg-x2max").value),
+        stop_loss_percent: Number($("cfg-stop").value),
+        algo_enabled: $("cfg-algo").value === "1",
+      });
+      if (data.state) renderState(data.state);
+      toast("Đã lưu cấu hình lên Server!", "success");
+    } catch (e) { toast(e.message, "error"); }
+  };
+
+  // Bật / Tắt Auto
+  $("btn-toggle-auto").onclick = async () => {
+    try {
+      const want = !(currentState && currentState.auto_running);
+      const data = await api("/api/auto/toggle", "POST", { running: want });
+      if (data.state) renderState(data.state);
+      toast(want ? "Auto-Bet đã khởi chạy!" : "Đã dừng Auto-Bet.", want ? "success" : "gold");
+    } catch (e) { toast(e.message, "error"); }
+  };
+
+  // Liên kết Game
+  $("btn-open-game-login").onclick = () => showScreen("scr-game-login");
+  $("btn-back-dash").onclick = () => showScreen("scr-dash");
+  $("btn-game-login").onclick = async () => {
+    const username = $("inp-game-user").value.trim();
+    const password = $("inp-game-pass").value.trim();
+    if (!username || !password) return showMsg("msg-game", "Nhập đầy đủ tài khoản và mật khẩu.");
+    $("btn-game-login").disabled = true;
+    try {
+      const data = await api("/api/game/login", "POST", { username, password });
+      $("inp-game-pass").value = "";
+      renderState(data.state);
+      showScreen("scr-dash");
+      toast("Liên kết tài khoản thành công!", "success");
+    } catch (e) {
+      showMsg("msg-game", e.message);
+    } finally {
+      $("btn-game-login").disabled = false;
+    }
+  };
+
+  // Tabs
+  $("nav-main").onclick = () => {
+    $("tab-main").style.display = "block";
+    $("tab-hist").style.display = "none";
+    $("nav-main").classList.add("on");
+    $("nav-hist").classList.remove("on");
+  };
+  $("nav-hist").onclick = () => {
+    $("tab-main").style.display = "none";
+    $("tab-hist").style.display = "block";
+    $("nav-hist").classList.add("on");
+    $("nav-main").classList.remove("on");
+  };
+
+  // ── Admin Panel ──
+  async function loadAdminPanel() {
+    try {
+      const data = await api("/api/admin/overview");
+      showScreen("scr-admin");
+      $("adm-rev").textContent = fmt(data.revenue) + "đ";
+      $("adm-total").textContent = data.total_keys;
+      $("adm-online").textContent = data.active_clients;
+
+      const list = $("adm-key-list");
+      if (!data.keys.length) {
+        list.innerHTML = `<div style="text-align:center;color:var(--muted);padding:24px">Chưa có key nào.</div>`;
+        return;
+      }
+      list.innerHTML = data.keys.map(k => {
+        const exp = k.expires_at ? new Date(k.expires_at * 1000).toLocaleString("vi-VN") : (k.duration_hours === 0 ? "Vĩnh viễn" : "Chưa kích hoạt");
+        return `<div class="key-item">
+          <div class="key-head">
+            <span class="key-code">${esc(k.key_code)}</span>
+            <span class="badge ${esc(k.status)}">${esc(k.status).toUpperCase()}</span>
+          </div>
+          <div class="key-meta">
+            Gói: <b>${esc(k.plan_name)}</b> · Giá: ${fmt(k.price)}đ<br>
+            Hết hạn: ${esc(exp)}
+          </div>
+          <div class="mini-btns">
+            <button class="mini-btn" onclick="copyText('${esc(k.key_code)}')">Copy Key</button>
+            <button class="mini-btn" onclick="adminAct(${k.id},'revoke')">Thu hồi</button>
+            <button class="mini-btn del" onclick="adminAct(${k.id},'delete')">Xóa</button>
+          </div>
+        </div>`;
+      }).join("");
+    } catch (e) {
+      doLogoutLocal();
+    }
+  }
+
+  window.copyText = (txt) => {
+    navigator.clipboard?.writeText(txt);
+    toast("Đã copy: " + txt, "success");
+  };
+
+  window.adminAct = async (id, act) => {
+    try {
+      if (act === "revoke") await api(`/api/admin/keys/${id}/revoke`, "POST");
+      if (act === "delete") await api(`/api/admin/keys/${id}`, "DELETE");
+      toast("Đã cập nhật!", "success");
+      loadAdminPanel();
+    } catch (e) { toast(e.message, "error"); }
+  };
+
+  $("btn-adm-refresh").onclick = loadAdminPanel;
+  $("btn-adm-create").onclick = async () => {
+    const [plan_name, duration_hours, price] = $("adm-plan").value.split("|");
+    const custom_key = $("adm-custom-key").value.trim();
+    try {
+      const data = await api("/api/admin/keys", "POST", {
+        plan_name, duration_hours: Number(duration_hours), price: Number(price), custom_key
+      });
+      $("adm-custom-key").value = "";
+      toast("Đã tạo key: " + data.key.key_code, "success");
+      loadAdminPanel();
+    } catch (e) { toast(e.message, "error"); }
+  };
+
+  $("btn-adm-chkey").onclick = async () => {
+    const old_key = $("adm-old-key").value.trim();
+    const new_key = $("adm-new-key").value.trim();
+    try {
+      const data = await api("/api/admin/change-key", "POST", { old_key, new_key });
+      authToken = data.token;
+      sessionStorage.setItem("lc_token", authToken);
+      $("adm-old-key").value = "";
+      $("adm-new-key").value = "";
+      toast("Đã đổi Key Admin thành công!", "success");
+    } catch (e) { toast(e.message, "error"); }
+  };
+
+  // Đăng xuất
+  async function doLogoutLocal() {
+    if (authToken) await api("/api/auth/logout", "POST").catch(() => {});
+    if (ws) try { ws.close(); } catch {}
+    authToken = ""; authRole = "";
+    sessionStorage.clear();
+    showScreen("scr-key");
+  }
+  $("btn-user-logout").onclick = doLogoutLocal;
+  $("btn-adm-logout").onclick = doLogoutLocal;
+
+  // Tự khôi phục phiên nếu còn token hợp lệ
+  if (authToken && authRole === "admin") loadAdminPanel();
+  else if (authToken && authRole === "user") loadDashboard();
+})();
+</script>
+</body>
+</html>
